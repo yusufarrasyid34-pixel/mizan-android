@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mizan</string>
+    <!-- Link aplikasi web Apps Script (berakhiran /exec) -->
+    <string name="app_url">https://script.google.com/macros/s/AKfycbylOP3Z4Xpe1lKnIhmfqeD96i9NXeQUoR52I36Zdx92gExvth1WKqKhVQnqHf88Z1mh/exec</string>
+    <string name="offline_title">Tidak ada koneksi internet</string>
+    <string name="offline_body">Mizan membutuhkan internet untuk memuat materi. Periksa data seluler atau Wi-Fi, lalu coba lagi.</string>
+    <string name="retry">Coba lagi</string>
+    <string name="press_again">Tekan kembali sekali lagi untuk keluar</string>
+</resources>

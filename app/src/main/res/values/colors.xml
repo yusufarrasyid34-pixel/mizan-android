@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="vanilla">#F4EBCC</color>
+    <color name="paper">#FBF6E4</color>
+    <color name="orange">#FF9E00</color>
+    <color name="deep">#0F4C52</color>
+    <color name="ink">#2B2416</color>
+    <color name="ink2">#76664A</color>
+    <color name="ic_bg">#F6EDD3</color>
+</resources>

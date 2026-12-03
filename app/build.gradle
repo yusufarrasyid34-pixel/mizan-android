@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Nomor versi otomatis dari GitHub Actions (-PversionCode=...), bawaan 1
+def vCode = (project.findProperty('versionCode') ?: '1').toString().toInteger()
+
+// Kunci penanda tangan diambil dari GitHub Secrets lewat variabel lingkungan
+def ksPath = System.getenv('MIZAN_KEYSTORE_PATH')
+def ksPass = System.getenv('MIZAN_KEYSTORE_PASSWORD')
+
+android {
+    namespace 'com.mizansharaf.mizan'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.mizansharaf.mizan'
+        minSdk 23
+        targetSdk 34
+        versionCode vCode
+        versionName "1.0.${vCode}"
+    }
+
+    signingConfigs {
+        release {
+            if (ksPath != null && ksPass != null) {
+                storeFile file(ksPath)
+                storePassword ksPass
+                keyAlias 'mizan'
+                keyPassword ksPass
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ksPath != null && ksPass != null) {
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig signingConfigs.debug
+            }
+        }
+    }
+
+    // Pemeriksaan lint tidak menggagalkan build (aplikasi tidak diunggah ke Play Store)
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
