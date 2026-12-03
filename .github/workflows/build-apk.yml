@@ -29,35 +29,43 @@ jobs:
       - name: Pasang kunci penanda tangan
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "::error::Secret KEYSTORE_BASE64 belum diisi."
             exit 1
           fi
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/mizan-release.jks"
+          # buang spasi / baris baru yang ikut tersalin
+          printf '%s' "$KEYSTORE_BASE64" | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/mizan-release.jks"
+          PW=$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d ' \r\n\t')
+          echo "::add-mask::$PW"
+          echo "Cek kunci  : $(sha256sum "$RUNNER_TEMP/mizan-release.jks" | cut -c1-12)  (harus: c9798a24175b)"
+          echo "Cek sandi  : ${#PW} karakter  (harus: 20)"
           echo "MIZAN_KEYSTORE_PATH=$RUNNER_TEMP/mizan-release.jks" >> "$GITHUB_ENV"
+          echo "MIZAN_KEYSTORE_PASSWORD=$PW" >> "$GITHUB_ENV"
 
       - name: Build APK
-        env:
-          MIZAN_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: gradle assembleRelease -PversionCode=${{ github.run_number }} --no-daemon --stacktrace
 
       - name: Beri nama file
         run: |
           mkdir -p hasil
           cp app/build/outputs/apk/release/app-release.apk "hasil/Mizan-v1.0.${{ github.run_number }}.apk"
+          ls -la hasil
 
-      - name: Simpan APK
+      - name: Simpan APK (Actions → Artifacts)
         uses: actions/upload-artifact@v4
         with:
           name: Mizan-v1.0.${{ github.run_number }}
           path: hasil/*.apk
 
-      - name: Terbitkan di Releases
+      - name: Terbitkan di halaman Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Mizan v1.0.${{ github.run_number }}
-          body: Unduh file .apk di bawah, lalu instal di HP Android.
+          body: |
+            APK Mizan versi 1.0.${{ github.run_number }}.
+            Unduh file .apk di bawah, lalu instal di HP Android.
           files: hasil/*.apk
           make_latest: true
